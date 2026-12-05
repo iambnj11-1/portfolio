@@ -70,6 +70,7 @@ h1 em { color: var(--primary); font-weight: 500; }
 .capability-card h3 { margin-top: 22px; color: var(--foreground); font-size: 23px; font-weight: 500; line-height: 1.25; }
 .capability-card p { max-width: 440px; margin-top: 10px; color: var(--body); line-height: 1.65; }
 .project-list { display: flex; flex-direction: column; gap: 10px; margin-top: 36px; }
+.project-navigation-links { margin-top: 24px; }
 .project { border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
 summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
