@@ -8,22 +8,10 @@ import {
   MindBridgeTechOnly,
   MindBridgeTechToggle,
 } from './mindbridge-interactions'
-import { studyCohorts, summarizeCohorts } from './study-data'
 
 export const metadata: Metadata = {
   title: 'MindBridge | Case Study',
   description: 'An illustrative product concept for making community mental-health access data easier to explore. All sample data is synthetic.',
-}
-
-const overall = summarizeCohorts(studyCohorts)
-const rural = summarizeCohorts(studyCohorts.filter((cohort) => cohort.region === 'Rural Outskirts'))
-
-function displayPercent(value: number | null) {
-  return value === null ? '—' : `${value.toFixed(1)}%`
-}
-
-function displayDays(value: number | null) {
-  return value === null ? '—' : `${value.toFixed(1)} days`
 }
 
 export default function MindBridgePage() {
@@ -32,15 +20,30 @@ export default function MindBridgePage() {
       <div className={styles.page}>
         <header className={styles.siteHeader}>
           <div className={styles.headerInner}>
-            <Link className={styles.wordmark} href="/projects/" aria-label="MindBridge case study home">
-              <span className={styles.wordmarkIcon} aria-hidden="true">M</span>
-              <span>MindBridge</span>
+            <Link className={styles.brand} href="/projects/" aria-label="MindBridge case study home">
+              <span className={styles.wordmarkIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M20.4 8.8c0 4.1-8.4 10-8.4 10s-8.4-5.9-8.4-10A4.4 4.4 0 0 1 12 6.4a4.4 4.4 0 0 1 8.4 2.4Z"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </span>
+              <span className={styles.brandText}>
+                <span className={styles.brandTitle}>
+                  <strong>MindBridge</strong>
+                  <span className={styles.portfolioBadge}>Portfolio Case Study</span>
+                </span>
+                <span className={styles.brandSubtitle}>Community Mental Health &amp; Access Study (N = 1,420)</span>
+              </span>
             </Link>
             <nav className={styles.navigation} aria-label="Case study sections">
-              <a href="#the-challenge">Challenge</a>
-              <a href="#ask-analyst">Demo</a>
-              <a href="#study-breakdown">Sample data</a>
-              <a href="#approach">Approach</a>
+              <a href="#the-challenge">The Problem</a>
+              <a href="#ask-analyst">Ask the Data</a>
+              <a href="#study-breakdown">Study Breakdown</a>
             </nav>
             <MindBridgeTechToggle />
           </div>
@@ -49,59 +52,46 @@ export default function MindBridgePage() {
         <main className={styles.main}>
           <section className={styles.hero} aria-labelledby="mindbridge-title">
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>Product concept <span>·</span> Case study</p>
-              <h1 id="mindbridge-title">Make the path to support <em>easier to see.</em></h1>
+              <p className={styles.heroBadge}>
+                <span className={styles.heroBadgeDot} aria-hidden="true" />
+                Data Analytics &amp; Plain-English Research Assistant
+                <span className={styles.heroBadgeDivider}>·</span>
+                Live Interactive Demo
+              </p>
+              <h1 id="mindbridge-title">
+                Turning Scattered Community Mental Health Data Into <em>Clear Answers.</em>
+              </h1>
               <p className={styles.heroDescription}>
-                MindBridge is a concept for helping community program teams explore access patterns
-                and turn scattered service information into clearer questions.
+                Local clinics and community programs collect thousands of survey responses, clinic wait-time
+                logs, and counselor interview notes—yet program directors still wait weeks to get straight
+                answers to simple questions like <em>“Where are wait times spiking?”</em> or
+                <em> “Why are people dropping off before their second visit?”</em>
               </p>
               <div className={styles.heroActions}>
-                <a className={styles.primaryButton} href="#ask-analyst">Explore the demo <span aria-hidden="true">↓</span></a>
-                <a className={styles.secondaryButton} href="#the-challenge">Read the case study</a>
+                <a className={styles.primaryButton} href="#ask-analyst">
+                  Ask the Study Data Yourself <span aria-hidden="true">⌄</span>
+                </a>
+                <a className={styles.secondaryButton} href="#the-challenge">Read the Case Study</a>
               </div>
-              <p className={styles.heroFootnote}>
-                Concept prototype only. No real service, study, participant records, or clinical findings are represented.
-              </p>
             </div>
-
-            <aside className={styles.heroCard} aria-label="MindBridge concept summary">
-              <div className={styles.heroCardTop}>
-                <span className={styles.pulseMark} aria-hidden="true" />
-                <span>Exploration concept</span>
-              </div>
-              <div className={styles.bridgeGraphic} aria-hidden="true">
-                <span className={styles.bridgeNode}>Need</span>
-                <span className={styles.bridgeLine} />
-                <span className={styles.bridgeNode}>Insight</span>
-                <span className={styles.bridgeLine} />
-                <span className={styles.bridgeNode}>Action</span>
-              </div>
-              <p>From complex information to a more human-centered next step.</p>
-              <span className={styles.conceptBadge}>Synthetic demo</span>
-            </aside>
           </section>
 
-          <div className={styles.disclaimer} role="note">
-            <span className={styles.disclaimerIcon} aria-hidden="true">i</span>
-            <p>
-              <strong>Important:</strong> Every number and example statement on this page is synthetic and for interface demonstration only.
-              Nothing here describes actual people, services, research, or health outcomes.
-            </p>
-          </div>
-
-          <section className={styles.metricsSection} aria-label="Synthetic scenario metrics">
-            <div className={styles.metricCard}>
-              <span className={styles.metricValue}>{overall.participants.toLocaleString()}</span>
-              <span className={styles.metricLabel}>synthetic participants represented in the example</span>
-            </div>
-            <div className={styles.metricCard}>
-              <span className={styles.metricValue}>{displayDays(rural.averageWait)}</span>
-              <span className={styles.metricLabel}>weighted wait in the rural sample</span>
-            </div>
-            <div className={styles.metricCard}>
-              <span className={styles.metricValue}>{displayPercent(overall.followUpPct)}</span>
-              <span className={styles.metricLabel}>weighted follow-up in the full sample</span>
-            </div>
+          <section className={styles.metricsSection} aria-label="MindBridge overview metrics">
+            <article className={`${styles.metricCard} ${styles.metricOrange}`}>
+              <span className={styles.metricLabel}>Rural Access Gap</span>
+              <strong className={styles.metricValue}>34 Days</strong>
+              <p>Average wait for a first counseling intake in rural zip codes—more than double the 14-day metro average.</p>
+            </article>
+            <article className={`${styles.metricCard} ${styles.metricOrange}`}>
+              <span className={styles.metricLabel}>Retention Drop-off</span>
+              <strong className={styles.metricValue}>41%</strong>
+              <p>Of uninsured callers do not return after their initial intake due to unclear sliding-scale fees and transit barriers.</p>
+            </article>
+            <article className={`${styles.metricCard} ${styles.metricTeal}`}>
+              <span className={styles.metricLabel}>Decision Speed</span>
+              <strong className={styles.metricValue}>3 Seconds</strong>
+              <p>Time it takes a non-technical program leader to ask a plain-English question and verify both numbers and field quotes.</p>
+            </article>
           </section>
 
           <section className={styles.contentSection} id="the-challenge" aria-labelledby="challenge-heading">

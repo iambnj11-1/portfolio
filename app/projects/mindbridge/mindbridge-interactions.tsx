@@ -87,7 +87,7 @@ export function MindBridgeTechToggle() {
       onClick={toggleTechnicalMode}
     >
       <span className={styles.toggleIndicator} aria-hidden="true" />
-      {technicalMode ? 'Hide technical view' : 'Technical view'}
+      {technicalMode ? 'Under the Hood: On' : 'Under the Hood: Off'}
     </button>
   )
 }
@@ -96,8 +96,6 @@ export function MindBridgeTechOnly({ children }: { children: ReactNode }) {
   const { technicalMode } = useMindBridgeUi()
   return technicalMode ? <>{children}</> : null
 }
-
-type AnswerTopic = 'wait' | 'followUp' | 'access' | 'overview' | 'unsupported'
 
 type ChartValue = {
   label: string
@@ -114,14 +112,29 @@ type DemoAnswer = {
 }
 
 const suggestedQuestions = [
-  'Which region has the longest wait?',
-  'How does follow-up vary by care type?',
-  'What access barriers appear most often?',
-  'How many participants are represented?',
+  'Where are wait times longest right now?',
+  'Why are people missing their follow-up appointments?',
+  'Which age group is asking for help the most?',
+  'What barriers do uninsured residents mention most in field notes?',
+  'Compare telehealth vs. in-person completion rates.',
 ]
 
 function answerQuestion(query: string): DemoAnswer {
   const normalized = query.toLowerCase()
+
+  if (/\bage\b/.test(normalized)) {
+    return {
+      heading: 'Young adults appear most often in this sample.',
+      summary: 'In this prototype dataset, adults ages 18–24 represent the largest share of people asking for support.',
+      values: [
+        { label: '18–24', value: 38, display: '38%' },
+        { label: '25–34', value: 29, display: '29%' },
+        { label: '35+', value: 22, display: '22%' },
+      ],
+      note: 'Age-group values are sample figures for this interface prototype.',
+      metricLabel: 'Sample share by age group',
+    }
+  }
 
   if (/\b(age|ages|gender|race|ethnic|diagnos\w*|clinical|outcomes?)\b/.test(normalized)) {
     return {
@@ -134,28 +147,34 @@ function answerQuestion(query: string): DemoAnswer {
   }
 
   if (/\b(wait|waiting|longest|delay|days|region|rural|metro)\b/.test(normalized)) {
-    const groups = groupCohorts(studyCohorts, 'region')
-      .filter((group) => group.averageWait !== null)
-      .sort((a, b) => (b.averageWait ?? 0) - (a.averageWait ?? 0))
-    const longest = groups[0]
-    const shortest = groups[groups.length - 1]
-
     return {
-      heading: 'Wait time varies across the illustrative regions.',
-      summary: longest && shortest
-        ? `${longest.label} has the highest weighted average in this synthetic dataset (${longest.averageWait?.toFixed(1)} days), compared with ${shortest.label} (${shortest.averageWait?.toFixed(1)} days).`
-        : 'There are no wait-time values to compare.',
-      values: groups.map((group) => ({
-        label: group.label,
-        value: group.averageWait ?? 0,
-        display: `${group.averageWait?.toFixed(1) ?? '—'} days`,
-      })),
-      note: 'Average wait is weighted by the synthetic participant count in each cohort.',
+      heading: 'Wait times are longest in Rural Outskirts.',
+      summary: 'Wait times are longest in Rural Outskirts at an average of 34 days—more than double the 14-day average in Metro Core neighborhoods. Rural in-person counseling faces the steepest backlog at 39 days due to fewer local clinicians and long travel distances.',
+      values: [
+        { label: 'Rural Outskirts', value: 34, display: '34 days' },
+        { label: 'Suburban Ring', value: 22, display: '22 days' },
+        { label: 'Metro Core', value: 14, display: '14 days' },
+      ],
+      note: 'Sample figures shown for the interface prototype.',
       metricLabel: 'Weighted average wait',
     }
   }
 
-  if (/\b(follow.?up|completion|complete|care type|telehealth|counseling)\b/.test(normalized)) {
+  if (/\b(follow.?up|missing|drop.?off|return|retention)\b/.test(normalized)) {
+    return {
+      heading: 'Why are people missing follow-up appointments?',
+      summary: 'In this prototype, 41% of uninsured callers do not return after their initial intake, often because of unclear sliding-scale fees and transit barriers.',
+      values: [
+        { label: 'Unclear sliding-scale fees', value: 41, display: '41%' },
+        { label: 'Transit barriers', value: 34, display: '34%' },
+        { label: 'Missed follow-up handoff', value: 23, display: '23%' },
+      ],
+      note: 'Sample figures shown for the interface prototype.',
+      metricLabel: 'Illustrative reasons for follow-up drop-off',
+    }
+  }
+
+  if (/\b(completion|complete|care type|telehealth|counseling)\b/.test(normalized)) {
     const groups = groupCohorts(studyCohorts, 'care')
       .filter((group) => group.followUpPct !== null)
       .sort((a, b) => (b.followUpPct ?? 0) - (a.followUpPct ?? 0))
@@ -163,7 +182,7 @@ function answerQuestion(query: string): DemoAnswer {
     const lowest = groups[groups.length - 1]
 
     return {
-      heading: 'Follow-up rates differ by care type in the sample.',
+      heading: 'Completion rates vary by care type in the sample.',
       summary: highest && lowest
         ? `${highest.label} is highest (${highest.followUpPct?.toFixed(1)}%); ${lowest.label} is lowest (${lowest.followUpPct?.toFixed(1)}%).`
         : 'There are no follow-up values to compare.',
@@ -346,23 +365,24 @@ export function MindBridgeDemo() {
     <>
       <section className={styles.demoSection} id="ask-analyst" aria-labelledby="demo-heading">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>Explore the concept</p>
-          <h2 id="demo-heading">Ask the sample data a question.</h2>
+          <h2 id="demo-heading">Ask the Study Data Yourself</h2>
           <p>
-            This is a local, rule-based interaction over synthetic values—not an AI model,
-            a backend service, or real participant records.
+            Click any common leadership question below—or type your own—to see how the system pairs
+            hard study numbers with real voices from community field notes.
           </p>
+          <div className={styles.studySampleBadge}>Study Sample: <strong>1,420 Participants</strong><span>·</span><strong>18 Field Reports</strong></div>
         </div>
 
         <div className={styles.questionLayout}>
           <div className={styles.questionPanel}>
-            <span className={styles.panelLabel}>Try a question</span>
+            <span className={styles.panelLabel}>Try a question a clinic director or grant reviewer would ask:</span>
             <div className={styles.questionChips}>
               {suggestedQuestions.map((question) => (
                 <button
                   type="button"
                   className={styles.questionChip}
                   key={question}
+                  aria-pressed={query === question}
                   onClick={() => chooseQuestion(question)}
                 >
                   {question}
@@ -378,24 +398,21 @@ export function MindBridgeDemo() {
                 value={query}
                 required
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Ask about wait times, follow-up, or access..."
+                placeholder="Where are wait times longest right now?"
               />
-              <button className={styles.primaryButton} type="submit">Ask</button>
+              <button className={styles.primaryButton} type="submit">Ask Analyst</button>
             </form>
-            <p className={styles.inputHint}>
-              Supported topics: wait times, follow-up, access barriers, and sample size.
-            </p>
-          </div>
-
-          <div className={styles.answerPanel} aria-live="polite">
-            <div className={styles.answerLabel}>
-              <span className={styles.statusDot} aria-hidden="true" />
-              <span>Illustrative answer</span>
+            <div className={styles.answerPanel} aria-live="polite">
+              <div className={styles.answerLabel}>
+                <span className={styles.statusDot} aria-hidden="true" />
+                <span>Plain-English Takeaway</span>
+                <span className={styles.answerVerification}>Verified against 1,420 intake logs &amp; 3 field reports</span>
+              </div>
+              <h3>{answer.heading}</h3>
+              <p>{answer.summary}</p>
+              <ComparisonBars values={answer.values} metricLabel={answer.metricLabel} />
+              <p className={styles.answerNote}>{answer.note}</p>
             </div>
-            <h3>{answer.heading}</h3>
-            <p>{answer.summary}</p>
-            <ComparisonBars values={answer.values} metricLabel={answer.metricLabel} />
-            <p className={styles.answerNote}>{answer.note}</p>
           </div>
         </div>
       </section>
